@@ -1,6 +1,6 @@
 # k-config-properties
 
-K0213 · 键值属性文件 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0213 · 键值属性文件 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 Java .properties 键值属性文件解析，支持 #/! 注释、=/:/空格分隔、转义还原与同层重复键检测（附行号）。
 
@@ -11,7 +11,7 @@ Java .properties 键值属性文件解析，支持 #/! 注释、=/:/空格分隔
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import config_properties;`：
 
 ```sh
-k add kense-labs/k-config-properties --version "^0.1.0"
+k add kense-labs/k-config-properties --version "^0.1.1"
 k lock
 k audit
 ```
