@@ -1,7 +1,7 @@
 namespace config_properties;
 
 import std;
-import .internal.core;
+import .internal.config_properties_core;
 
 struct PropEntry {
     key:   u8[..63]  = "",
@@ -67,7 +67,7 @@ fn parse_properties(p: Properties&, input: const u8[:], max_entries: i64) -> i64
             end += 1;
         }
         let line = input[pos..end];
-        let ks, ke, vs, ve, has_kv = core::split_prop_line(line);
+        let ks, ke, vs, ve, has_kv = config_properties_core::split_prop_line(line);
         if has_kv {
             let key = line[ks..ke];
             if key.len == 0 || key.len > 63 {
@@ -81,7 +81,7 @@ fn parse_properties(p: Properties&, input: const u8[:], max_entries: i64) -> i64
                 p.error_code = 2;
                 return 2;
             }
-            if !core::unescape(line[vs..ve], val_buf) || val_buf.len > 127 {
+            if !config_properties_core::unescape(line[vs..ve], val_buf) || val_buf.len > 127 {
                 p.error_line = lineno;
                 p.error_code = 3;
                 return 3;

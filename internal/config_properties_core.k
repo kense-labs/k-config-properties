@@ -1,4 +1,4 @@
-namespace core;
+namespace config_properties_core;
 
 import std;
 
