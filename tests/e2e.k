@@ -23,5 +23,17 @@ fn main() {
     // Isolated replay
     var p3 = config_properties::Properties { .. };
     assert(config_properties::parse_properties(p3, "! banner\nalpha=1\nbeta=2", 4) == 0 && p3.count == 2);
+
+    // Edge cases: default limit, whitespace trimming, escapes, empty key, trailing backslash, capacity, diagnostics
+    assert(config_properties::get_value(p3, "missing") == "");
+    var p4 = config_properties::Properties { .. };
+    assert(config_properties::parse_properties(p4, "  k1 = a\\\\b\\t\\r  \n", 0) == 0 && p4.count == 1);
+    assert(config_properties::parse_properties(p4, "=noname\n", 8) == 1);
+    assert(config_properties::parse_properties(p4, "k=trail\\", 8) == 3);
+    assert(config_properties::parse_properties(p4, "a=1\nb=2\n", 1) == 4);
+    assert(config_properties::properties_diagnostic(0) == "ok");
+    assert(config_properties::properties_diagnostic(1) == "empty_key");
+    assert(config_properties::properties_diagnostic(4) == "capacity_exceeded");
+    assert(config_properties::properties_diagnostic(99) == "unknown_error");
     print("E2E OK");
 }
