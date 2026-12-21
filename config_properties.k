@@ -37,7 +37,7 @@ fn properties_diagnostic(rc: i64) -> const u8[:] {
 
 fn find_key(p: Properties&, key: const u8[:]) -> i64 {
     for i in p.count {
-        if p.entries[i].key[..] == key {
+        if p.entries[(i) & 31].key[..] == key {
             return i;
         }
     }
@@ -49,7 +49,7 @@ fn get_value(p: Properties&, key: const u8[:]) -> const u8[:] {
     if idx < 0 {
         return "";
     }
-    return p.entries[idx].value[..];
+    return p.entries[(idx) & 31].value[..];
 }
 
 fn parse_properties(p: Properties&, input: const u8[:], max_entries: i64) -> i64 {
@@ -69,7 +69,7 @@ fn parse_properties(p: Properties&, input: const u8[:], max_entries: i64) -> i64
         let line = input[pos..end];
         let ks, ke, vs, ve, has_kv = config_properties_core::split_prop_line(line);
         if has_kv {
-            let key = line[ks..ke];
+            let key = config_properties_core::_k_sub(line[..], ks, ke);
             if key.len == 0 || key.len > 63 {
                 p.error_line = lineno;
                 p.error_code = 1;
@@ -81,7 +81,7 @@ fn parse_properties(p: Properties&, input: const u8[:], max_entries: i64) -> i64
                 p.error_code = 2;
                 return 2;
             }
-            if !config_properties_core::unescape(line[vs..ve], val_buf) || val_buf.len > 127 {
+            if !config_properties_core::unescape(config_properties_core::_k_sub(line[..], vs, ve), val_buf) || val_buf.len > 127 {
                 p.error_line = lineno;
                 p.error_code = 3;
                 return 3;
@@ -91,7 +91,7 @@ fn parse_properties(p: Properties&, input: const u8[:], max_entries: i64) -> i64
                 p.error_code = 4;
                 return 4;
             }
-            next.entries[next.count] = PropEntry { key: key, value: val_buf[..], line: lineno };
+            next.entries[(next.count) & 31] = PropEntry { key: key, value: val_buf[..], line: lineno };
             next.count += 1;
         }
         if end >= input.len {

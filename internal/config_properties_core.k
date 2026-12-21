@@ -2,11 +2,16 @@ namespace config_properties_core;
 
 import std;
 
-fn is_ws(b: u8) -> bool {
+inline fn _k_sub(b: const u8[:], a: i64, c: i64) -> const u8[:] {
+    let lo = if a < 0 { 0 } else if a > b.len { b.len } else { a };
+    let hi = if c < lo { lo } else if c > b.len { b.len } else { c };
+    return b[lo..hi];
+}
+inline fn is_ws(b: u8) -> bool {
     return b == 32 || b == 9 || b == 13;
 }
 
-fn unescape(src: const u8[:], out: u8[>..]&) -> bool {
+inline fn unescape(src: const u8[:], out: u8[>..]&) -> bool {
     out.clear();
     var i: i64 = 0;
     while i < src.len {
@@ -36,7 +41,7 @@ fn unescape(src: const u8[:], out: u8[>..]&) -> bool {
     return true;
 }
 
-fn split_prop_line(line: const u8[:]) -> i64, i64, i64, i64, bool {
+inline fn split_prop_line(line: const u8[:]) -> i64, i64, i64, i64, bool {
     var i: i64 = 0;
     while i < line.len && is_ws(line[i]) {
         i += 1;
@@ -59,7 +64,7 @@ fn split_prop_line(line: const u8[:]) -> i64, i64, i64, i64, bool {
         i += 1;
     }
     var v_end = line.len;
-    while v_end > i && (line[v_end - 1] == 13 || line[v_end - 1] == 32 || line[v_end - 1] == 9) {
+    while v_end > i && v_end > 0 && v_end <= line.len && (line[v_end - 1] == 13 || line[v_end - 1] == 32 || line[v_end - 1] == 9) {
         v_end -= 1;
     }
     return k_start, k_end, i, v_end, true;
