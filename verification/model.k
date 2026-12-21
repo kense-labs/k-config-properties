@@ -45,4 +45,9 @@ fn main() {
         law(idx, expected, actual, post);
         idx += 1;
     }
+    var p = config_properties::Properties { .. };
+    let s1 = config_properties::set_property(p, "a", "x\ny");
+    var fmt: u8[>..] = "";
+    let f1 = config_properties::format_properties(p, fmt);
+    law(idx, true, s1 == 0 && f1 == 0, config_properties::has_key(p, "a") && config_properties::get_or_default(p, "b", "d") == "d" && fmt[..] == "a=x\\ny\n");
 }

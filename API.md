@@ -3,7 +3,12 @@
 建议导入名为 `config_properties`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-parse_properties(input, options) -> Result
+parse_properties(p, input, max_entries) -> i64
+has_key(p, key) -> bool
+get_value(p, key) -> const u8[:]
+get_or_default(p, key, fallback) -> const u8[:]
+set_property(p, key, value) -> i64
+format_properties(p, out) -> i64
 properties_diagnostic(error) -> Diagnostic
 ```
 

@@ -21,7 +21,7 @@ Java .properties 键值属性文件解析，支持 #/! 注释、=/:/空格分隔
 Install via the K package manager (`k >= 0.8.5`) with SemVer range resolution:
 
 ```sh
-k add kense-labs/k-config-properties --version "^0.1.3"
+k add kense-labs/k-config-properties --version "^0.2.0"
 k lock
 k audit
 ```

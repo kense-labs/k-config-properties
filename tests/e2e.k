@@ -8,12 +8,24 @@ fn main() {
     assert(config_properties::get_value(props, "host") == "localhost");
     assert(config_properties::get_value(props, "port") == "8080");
     assert(config_properties::get_value(props, "msg") == "hi\nthere");
+    assert(config_properties::has_key(props, "host") && !config_properties::has_key(props, "missing"));
+    assert(config_properties::get_or_default(props, "missing", "def") == "def");
+    assert(config_properties::get_or_default(props, "port", "0") == "8080");
 
     // Duplicate key rejected without clobbering existing parsed state
     let rc_dup = config_properties::parse_properties(props, "a=1\na=2\n", 16);
     assert(rc_dup == 2 && props.error_line == 2);
     assert(config_properties::properties_diagnostic(rc_dup) == "duplicate_key");
     assert(props.count == 3 && config_properties::get_value(props, "host") == "localhost");
+
+    // set_property & format_properties round-trip
+    assert(config_properties::set_property(props, "port", "9090") == 0 && config_properties::get_value(props, "port") == "9090");
+    assert(config_properties::set_property(props, "env", "prod") == 0 && props.count == 4);
+    assert(config_properties::set_property(props, "", "x") == 1);
+    var formatted: u8[>..] = "";
+    assert(config_properties::format_properties(props, formatted) == 0);
+    var reparsed = config_properties::Properties { .. };
+    assert(config_properties::parse_properties(reparsed, formatted[..], 16) == 0 && reparsed.count == 4 && config_properties::get_value(reparsed, "msg") == "hi\nthere");
 
     // Invalid escape rejected
     var p2 = config_properties::Properties { .. };

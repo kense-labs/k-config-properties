@@ -16,7 +16,7 @@ struct Properties {
     error_code: i64           = 0,
 }
 
-fn properties_diagnostic(rc: i64) -> const u8[:] {
+inline fn properties_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 {
         return "ok";
     }
@@ -35,7 +35,7 @@ fn properties_diagnostic(rc: i64) -> const u8[:] {
     return "unknown_error";
 }
 
-fn find_key(p: Properties&, key: const u8[:]) -> i64 {
+inline fn find_key(p: Properties&, key: const u8[:]) -> i64 {
     for i in p.count {
         if p.entries[(i) & 31].key[..] == key {
             return i;
@@ -44,12 +44,68 @@ fn find_key(p: Properties&, key: const u8[:]) -> i64 {
     return -1;
 }
 
-fn get_value(p: Properties&, key: const u8[:]) -> const u8[:] {
+inline fn has_key(p: Properties&, key: const u8[:]) -> bool {
+    return find_key(p, key) >= 0;
+}
+
+inline fn get_value(p: Properties&, key: const u8[:]) -> const u8[:] {
     let idx = find_key(p, key);
     if idx < 0 {
         return "";
     }
     return p.entries[(idx) & 31].value[..];
+}
+
+inline fn get_or_default(p: Properties&, key: const u8[:], fallback: const u8[:]) -> const u8[:] {
+    let idx = find_key(p, key);
+    if idx < 0 {
+        return fallback;
+    }
+    return p.entries[(idx) & 31].value[..];
+}
+
+fn set_property(p: Properties&, key: const u8[:], value: const u8[:]) -> i64 {
+    if key.len == 0 || key.len > 63 {
+        return 1;
+    }
+    if value.len > 127 {
+        return 3;
+    }
+    let idx = find_key(p, key);
+    if idx >= 0 {
+        p.entries[(idx) & 31].value = value;
+        return 0;
+    }
+    if p.count >= 32 {
+        return 4;
+    }
+    p.entries[(p.count) & 31] = PropEntry { key: key, value: value, line: 0 };
+    p.count += 1;
+    return 0;
+}
+
+fn format_properties(p: Properties&, out: u8[>..]&) -> i64 {
+    for i in p.count {
+        let k = p.entries[(i) & 31].key[..];
+        let v = p.entries[(i) & 31].value[..];
+        out.append(k);
+        out.push(61);
+        for c in v {
+            if c == 10 {
+                out.push(92); out.push(110);
+            } else if c == 9 {
+                out.push(92); out.push(116);
+            } else if c == 13 {
+                out.push(92); out.push(114);
+            } else if c == 92 {
+                out.push(92); out.push(92);
+            } else {
+                out.push(c);
+            }
+        }
+        out.push(10);
+    }
+    return 0;
 }
 
 fn parse_properties(p: Properties&, input: const u8[:], max_entries: i64) -> i64 {
@@ -100,6 +156,11 @@ fn parse_properties(p: Properties&, input: const u8[:], max_entries: i64) -> i64
         pos = end + 1;
         lineno += 1;
     }
-    p = next;
+    for i in next.count {
+        p.entries[(i) & 31] = next.entries[(i) & 31];
+    }
+    p.count = next.count;
+    p.error_line = 0;
+    p.error_code = 0;
     return 0;
 }

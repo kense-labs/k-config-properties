@@ -2,6 +2,14 @@
 
 All notable changes to `k-config-properties` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- `has_key`, `get_or_default`, `set_property`, and `format_properties` for lookup, mutation, and serialization round-tripping.
+
+### Changed
+- Inlined hot lookup helpers and copied only populated entries on commit in `parse_properties`.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification
