@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `ea742192536141ff911c1ee789ffdbbf8cd86b1e`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `da7e2c201c0d09d5a69b0e3622bb33e4d5a1f134`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为Java .properties 键值属性文件解析，支持 #/! 注释、=/:/空格分隔、转义还原与同层重复键检测（附行号）。
-- [独立判据及枚举](model.k) 生成 32 个观察值，期望为真的有 2 个，为假的有 30 个。
+- [独立判据及枚举](model.k) 生成 33 个观察值，期望为真的有 3 个，为假的有 30 个。
 - 输入边界为覆盖空行、注释、转义序列、同层重复键、缺失键、非法转义与容量上限共 32 组样本。
-- 契约文件 SHA-256 为 `f6a354a232c70a64d6cdab1dded964bab84e505b489d7d18b103c429901c5141`。
+- 契约文件 SHA-256 为 `cd1635d70e586294ad3b6b952fbca9155cde54143a59365cb1c4ec1e05680843`。
 
 ## 结果
 
 ```text
-states: 63 generated, 32 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=31 Evaluate=31
-VERDICT: PASS
 states: 65 generated, 33 distinct, 0 left on queue, depth 2
 actions (times enabled): Done=32 Evaluate=32
+VERDICT: PASS
+states: 67 generated, 34 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=33 Evaluate=33
 VERDICT: PASS
 ```
 
